@@ -1,12 +1,12 @@
 # CampaignIQ Dataset and Feature Contract
 
 **User story:** US-02 - Select the dataset and define the feature contract  
-**Status:** Proposed contract / unresolved decisions listed below  
+**Status:** US-02 complete; feature scope approved and numeric bounds provisional  
 **Scope:** Documentation only; no model training or raw-data modification
 
 ## 1. Dataset decision
 
-The proposed primary dataset is `data/raw/bank-full.csv`.
+The selected primary dataset is `data/raw/bank-full.csv`.
 
 | Dataset file | Version relationship | Use in this contract |
 |---|---|---|
@@ -61,26 +61,26 @@ No percentages should be presented as guarantees. Accuracy alone will be mislead
 
 “Observed” means the minimum and maximum or exact category labels seen in the primary CSV. “Proposed validation limit” is an application decision and is not a claim that the dataset proves every real-world value is valid.
 
-Numeric bounds below are provisional dataset-derived suggestions, not established domain-valid limits. Approve them before using them as production validation rules; values outside the observed sample range may still be valid.
+The project owner approved the observed numeric ranges below as provisional input bounds for this project. They are dataset-derived, not universal domain limits; any changes require an explicit contract update.
 
-| Dataset column | Dataset role/type | Observed values or range | Proposed API/form constraints | Constraint rationale |
+| Dataset column | Dataset role/type | Observed values or range | Feature contract constraints | Constraint rationale |
 |---|---|---|---|---|
-| `age` | Integer feature | 18 to 95; median 39 | Integer from 18 through 95 inclusive | Tight match to observed range; do not silently permit out-of-contract values. Values 18 and 95 are real endpoints. |
-| `job` | Categorical | `admin.`, `blue-collar`, `entrepreneur`, `housemaid`, `management`, `retired`, `self-employed`, `services`, `student`, `technician`, `unemployed`, `unknown` | Exact allowed label from the observed 12-category set | 288 rows use `unknown`; preserve it as an explicit category rather than converting it to missing unless preprocessing strategy is later approved. |
-| `marital` | Categorical | `divorced`, `married`, `single` | Exact one of three labels | No `unknown` observed in the primary CSV. |
-| `education` | Categorical | `primary`, `secondary`, `tertiary`, `unknown` | Exact one of four labels | Preserve `unknown` (1,857 rows) as an explicit category. |
-| `default` | Binary categorical | `yes`, `no` | Exact one of `yes`, `no` | Binary accepted values come directly from the data. |
-| `balance` | Integer feature; average yearly balance in euros | -8,019 to 102,127 | Integer from -8,019 through 102,127 inclusive | Negative values are observed and likely represent debt/overdraft or negative account balance; filtering them would change the contract. |
-| `housing` | Binary categorical | `yes`, `no` | Exact one of `yes`, `no` | Binary accepted values come directly from the data. |
-| `loan` | Binary categorical | `yes`, `no` | Exact one of `yes`, `no` | Binary accepted values come directly from the data. |
-| `contact` | Categorical | `cellular`, `telephone`, `unknown` | Exact one of three labels | 13,020 rows use `unknown`; preserve it explicitly. |
-| `day` | Integer date component | 1 to 31 | Integer 1 through 31 inclusive | Calendar day at last contact. |
-| `month` | Categorical month | `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec` | Exact lowercase three-letter label in the observed set | Match exact data labels. |
+| `age` | Integer feature | 18 to 95; median 39 | Selected input; integer 18 through 95 inclusive (provisional) | Approved observed-range bounds for this project contract; not a claim about all valid customer ages. |
+| `job` | Categorical | `admin.`, `blue-collar`, `entrepreneur`, `housemaid`, `management`, `retired`, `self-employed`, `services`, `student`, `technician`, `unemployed`, `unknown` | Selected input; exact allowed label from the observed 12-category set | 288 rows use `unknown`; retain it as an explicit category. |
+| `marital` | Categorical | `divorced`, `married`, `single` | Selected input; exact one of three labels | UCI notes `divorced` includes divorced or widowed; no `unknown` observed in the primary CSV. |
+| `education` | Categorical | `primary`, `secondary`, `tertiary`, `unknown` | Selected input; exact one of four labels | Preserve `unknown` (1,857 rows) as an explicit category. |
+| `default` | Binary categorical | `yes`, `no` | Selected input; exact one of `yes`, `no` | Binary accepted values come directly from the data. |
+| `balance` | Integer feature; average yearly balance in euros | -8,019 to 102,127 | Selected input; integer -8,019 through 102,127 inclusive (provisional) | Negative values occur in the data and must not be discarded. Bounds are provisional observed-range limits. |
+| `housing` | Binary categorical | `yes`, `no` | Selected input; exact one of `yes`, `no` | Binary accepted values come directly from the data. |
+| `loan` | Binary categorical | `yes`, `no` | Selected input; exact one of `yes`, `no` | Binary accepted values come directly from the data. |
+| `contact` | Categorical | `cellular`, `telephone`, `unknown` | Selected input as planned contact method; exact one of the three observed labels | Source values describe historical contact type; the form contract means the planned method. `unknown` represents an unspecified method. 13,020 source rows use `unknown`. |
+| `day` | Integer date component | 1 to 31 | Excluded from the pre-outreach feature set | Records the day of the last contact, not a planned contact date. |
+| `month` | Categorical month | `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec` | Excluded from the pre-outreach feature set | Records the month of the last contact, not a planned contact month. |
 | `duration` | Integer; last call duration in seconds | 0 to 4,918 | **Exclude from pre-outreach contract**; do not currently request or validate as a supported input | This value describes a completed call and is unavailable before outreach. It is strong timing-related leakage. |
-| `campaign` | Integer | 1 to 63; count includes the last contact | Integer 1 through 63 inclusive if approved | Dataset semantics include contacts already performed; for true pre-outreach prediction this may describe the campaign only after some interactions. |
-| `pdays` | Integer; days since prior contact | -1 or 1 to 871 | Accept `-1` or integer 1 through 871 inclusive | `-1` means the client was not previously contacted (36,954 rows). A value of 0 is not documented and was not observed. |
-| `previous` | Integer; prior-campaign contact count | 0 to 275 | Integer 0 through 275 inclusive | If `pdays=-1`, the data still generally indicates no prior contact; the relationship should not be silently asserted as one value in US-02. |
-| `poutcome` | Categorical previous-campaign outcome | `unknown`, `failure`, `other`, `success` | Exact one of four labels | `unknown` appears in 36,959 rows and should remain an explicit category. |
+| `campaign` | Integer | 1 to 63; count includes the last contact | Excluded from the pre-outreach feature set | This is the realized count including a contact, not a known final count before outreach. |
+| `pdays` | Integer; days since prior contact | -1 or 1 to 871 | Selected prior-history input; `-1` or integer 1 through 871 inclusive (provisional observed bounds) | `-1` means the client was not previously contacted (36,954 rows). A value of 0 was not observed. |
+| `previous` | Integer; prior-campaign contact count | 0 to 275 | Selected prior-history input; integer 0 through 275 inclusive (provisional) | Use when prior-campaign history is available. If no prior contact is represented, the observed record uses 0. |
+| `poutcome` | Categorical previous-campaign outcome | `unknown`, `failure`, `other`, `success` | Selected prior-history input; exact one of four labels | `unknown` appears in 36,959 rows and remains an explicit category. |
 | `y` | Binary target | `yes`, `no` | Output label only; never accept from a prediction request | `yes` means subscribed; `no` means did not subscribe. |
 
 ## 5. Sentinel and missing-value findings
@@ -90,6 +90,7 @@ Numeric bounds below are provisional dataset-derived suggestions, not establishe
 - Dataset-meaning sentinels are present:
   - `pdays=-1`: client was not previously contacted.
   - `unknown`: observed in `job`, `education`, `contact`, and `poutcome`.
+- Every row with `pdays=-1` also has `previous=0` and `poutcome=unknown` (36,954 rows). However, five rows with `pdays` other than `-1` have `poutcome=unknown`; do not treat `poutcome=unknown` alone as proof of no prior contact.
 - These are valid observed category/sentinel values, not evidence that the CSV has an empty field.
 - Preprocessing treatment (imputation versus explicit category/sentinel encoding) remains an unresolved implementation decision for US-03.
 
@@ -99,52 +100,49 @@ Source for this section is the SRS section 3.1, not the placeholder frontend.
 
 | Planned form field (SRS) | Dataset mapping | Status | Observed type/values/range | Justified inclusion constraint |
 |---|---|---|---|---|
-| Age | `age` | Included | Integer, 18-95 | Supported and non-sensitive. Proposed integer range 18-95. |
+| Age | `age` | Included | Integer, 18-95 | Supported. Provisional input bounds are 18-95. |
 | Job | `job` | Included | Categorical, 12 observed labels including `unknown` | Supported exact-label field. Preserve `unknown`. |
-| Marital status | `marital` | Included | Categorical, `divorced`/`married`/`single` | Supported exact-label field. |
+| Marital status | `marital` | Included | Categorical, `divorced`/`married`/`single` | Supported exact-label field; UCI defines `divorced` to include widowed. |
 | Education | `education` | Included | Categorical, `primary`/`secondary`/`tertiary`/`unknown` | Supported exact-label field. |
 | Credit default status | `default` | Included with privacy review | Binary `yes`/`no` | Exact binary field. It may expose sensitive financial status, but it is listed in the SRS. |
-| Account balance | `balance` | Included with privacy review | Integer euros, -8,019 to 102,127 | Exact observed range as the initial API contract. |
+| Account balance | `balance` | Included with privacy review | Integer euros, -8,019 to 102,127 | Provisional observed-range input bounds; negative values are valid in the source. |
 | Housing loan status | `housing` | Included with privacy review | Binary `yes`/`no` | Exact binary field. |
 | Personal loan status | `loan` | Included with privacy review | Binary `yes`/`no` | Exact binary field. |
-| Contact type | `contact` | Included | Categorical, `unknown`/`telephone`/`cellular` | Exact observed labels. |
-| Previous campaign result | `poutcome` | Included only if history is known | Categorical, `unknown`/`failure`/`other`/`success` | CRM or campaign-history data must exist before outreach. |
-| Number of previous contacts | `previous` | Included only if history is known | Integer, 0-275 | Represents contacts before this campaign. |
-| Campaign duration | `duration` | **Excluded by recommendation** | Integer seconds, 0-4,918 | Known only after the call. Directly conflicts with prediction before outreach and is timing-related leakage. |
-| Number of contacts during the campaign | `campaign` | Exclude or redesign pending decision | Integer, 1-63 | Dataset semantics include the last contact, and the value is an in/outcome-period count, not necessarily a value known before starting outreach. |
-| Days since the customer was previously contacted | `pdays` | Conditional inclusion | Integer, `-1` or 1-871 | Requires reliable campaign history. `-1` means never previously contacted. |
-| Economic indicators, if included by selected dataset | Not available in primary schema | **Excluded/unavailable** | No `emp.var.rate`, consumer-confidence, or other additional-version columns exist in `bank-full.csv` | The old primary version has no economic-indicator fields. Do not substitute columns from `bank-additional-full.csv`. |
+| Contact type | `contact` | Included as planned contact method | Categorical, `unknown`/`telephone`/`cellular` | The prediction input means the planned channel; `unknown` means no channel has been specified. |
+| Previous campaign result | `poutcome` | Included when prior history is available | Categorical, `unknown`/`failure`/`other`/`success` | Use the recorded previous-campaign outcome; preserve `unknown` as a category. |
+| Number of previous contacts | `previous` | Included when prior history is available | Integer, 0-275 | Represents contacts before this campaign; provisional observed-range bounds. |
+| Campaign duration | `duration` | **Excluded** | Integer seconds, 0-4,918 in source | Known only after the call; unavailable before outreach and a source of timing-related leakage. |
+| Number of contacts during the campaign | `campaign` | **Excluded** | Integer, 1-63 in source | Includes the last contact and is not a known final count before outreach. |
+| Days since the customer was previously contacted | `pdays` | Included when prior history is available | Integer, `-1` or 1-871 | `-1` means not previously contacted; provisional observed-range bounds. |
+| Economic indicators, if included by selected dataset | No matching column in primary schema | **Excluded/unavailable** | Not present in `bank-full.csv` | Do not mix in columns from `bank-additional-full.csv`. |
 
 Any SRS field not listed above was not a planned named form field in the SRS section 3.1. The exact UI control names remain a US-10 implementation decision.
 
 ## 7. Timing leakage and pre-outreach assessment
 
-The SRS project background and section 3.1 describe prediction **before outreach begins**. That goal conflicts with several column semantics in `bank-full.csv`.
+The SRS project background and section 3.1 describe prediction **before outreach begins**. The approved feature set is `age`, `job`, `marital`, `education`, `default`, `balance`, `housing`, `loan`, planned `contact`, and prior-history fields `pdays`, `previous`, and `poutcome` when available.
 
-1. **`duration` — recommend exclude.** It is last-call duration and can only be known after a call ends. Using it would let the model learn target-correlated information unavailable to CampaignIQ at prediction time.
-2. **`campaign` — conflict/needs redesign.** The names file says it includes the last contact performed during the campaign. Before outreach, a prospective count cannot reproduce this historical field with the same semantics. Exclude it unless the application first defines a count that will be known for every user and test case and the training data is aligned to that definition.
-3. **`day` and `month` — availability is conditional.** They describe the last contact date. At pre-outreach time they may represent old campaign history or a planned future date, but the primary dataset semantics do not establish a future-safe contract. Do not present these as general customer attributes. They should be included only if their exact date meaning is approved and made available consistently.
-4. **`pdays`, `previous`, and `poutcome` — use only if the campaign system has reliable prior-campaign history.** `pdays=-1` and `poutcome=unknown` encode no prior contact in many rows. These fields are not customer-immutable attributes and require source availability at inference time.
-5. **`contact` — planned channel only.** It describes communication type for the last contact. For pre-outreach use, a separate planned contact type must match the training value semantics. Do not assume an unknown future channel should be encoded as historical `unknown`.
-6. **Demographic and loan fields** are generally available before outreach, but financial and demographic attributes may be unavailable, stale, or sensitive in real customer systems. The SRS does not specify a source or collection basis.
+1. **`duration` — excluded.** It is last-call duration and can only be known after a call ends. Using it would let the model learn target-correlated information unavailable at prediction time.
+2. **`campaign` — excluded.** It is the realized number of contacts, including the last contact, rather than a known final count before outreach.
+3. **`day` and `month` — excluded.** They describe the last contact date; the primary dataset does not establish them as planned future contact dates.
+4. **`pdays`, `previous`, and `poutcome` — included only when reliable prior-campaign history is available.** For the observed no-prior-contact case, the source consistently records `pdays=-1`, `previous=0`, and `poutcome=unknown`. Do not infer no history from `poutcome=unknown` alone.
+5. **`contact` — planned channel.** At inference, this means the intended contact method, not an unknown future realization of historical contact. `unknown` is an explicit category for an unspecified planned channel.
+6. **Demographic and loan fields** are selected because they are available before outreach in the dataset, but are financially or demographically sensitive. The public demonstration must use synthetic examples only.
 
-The final approved model feature set is unresolved. The contract recommends a conservative starting set of pre-outreach attributes only after the listed conflicts are resolved.
+Economic indicators are unavailable in the selected dataset and excluded. Changing the prediction moment or adding excluded fields requires an explicit contract and SRS update.
 
 ## 8. Synthetic test guidance
 
 The public demonstration and future API tests must use synthetic or non-identifying example inputs only. No real bank customer row should be displayed, copied, or used as a public demo case. Final synthetic examples should be chosen during US-06/US-07 and must use the accepted labels and ranges above.
 
-## 9. Unresolved decisions
+## 9. Decisions deferred to later stories
 
-- Whether any field not in the old primary dataset, especially economic indicators, will be added later. They are unavailable here and must not come from the additional dataset.
-- Whether `campaign` is included, redesigned, or excluded.
-- Whether `day` and `month` are retained; both are temporal and need a consistent pre-outreach meaning.
-- Whether `pdays`, `previous`, and `poutcome` are included, and whether the application can reliably supply prior-campaign history.
-- Whether `duration` is permanently excluded or whether the SRS is changed to describe post-contact prediction.
-- Whether the application will require every listed included field or whether some will be optional. US-02 documents the allowed values, not an approval of requiredness.
-- Which exact subset of features is approved for model training, once timing availability and data-source concerns are resolved.
-- Preprocessing strategy for `unknown` categories and `pdays=-1`, to be decided under US-03.
-- Proposed validation limits match observed ranges only; a product owner may approve tighter or wider limits, but changes must be explicit and documented.
+US-02 feature scope is approved. The following implementation details are intentionally deferred:
+
+- US-03 will choose preprocessing for `unknown` categories and the `pdays=-1` sentinel without changing the approved input meaning.
+- US-06/API design will decide requiredness and how to represent unavailable prior-campaign history; the selected prior-history features must not be silently dropped or fabricated.
+- Numeric bounds are approved as provisional observed-range limits for this project; any revised limits require an explicit contract update.
+- Adding economic indicators, changing the prediction moment, or including `campaign`, `day`, `month`, or `duration` requires an approved scope change and corresponding documentation updates.
 
 ## 10. US-02 verification
 
@@ -158,5 +156,7 @@ Verified from `data/raw/bank-full.csv`:
 - Exact categorical levels
 - Numeric ranges
 - `unknown` and `pdays=-1` sentinels
+- Approved pre-outreach feature set and field-by-field SRS mapping
+- Exclusions and reasons for `duration`, `campaign`, `day`, `month`, and unavailable economic indicators
 
 No model was trained, no raw data was changed, and no US-03 or US-04 implementation was started.
