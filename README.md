@@ -35,6 +35,12 @@ Start the frontend development server:
 npm run dev
 ```
 
+The Vite server runs at <http://localhost:5173>. During development, requests
+under `/api` are proxied to the local FastAPI server at
+<http://127.0.0.1:8000>; start the backend in a second terminal using the
+command below. The frontend uses relative `/api` paths, so production requests
+remain same-origin without a build-time API host setting.
+
 Build and type-check the frontend:
 
 ```powershell
