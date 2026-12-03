@@ -73,6 +73,9 @@ Run backend tests:
 uv run --locked pytest src/tests/backend
 ```
 
+Expected result: pytest completes with all backend tests passing and exits with
+status 0.
+
 `package-lock.json` and `uv.lock` pin the resolved frontend and Python
 dependencies. The Python environment is created in the ignored `.venv/` folder.
 

@@ -178,6 +178,16 @@ def test_predict_malformed_json_returns_client_error() -> None:
     assert response.status_code == 422
 
 
+def test_predict_returns_service_unavailable_when_pipeline_is_not_loaded() -> None:
+    with TestClient(app) as prediction_client:
+        app.state.pipeline = None
+        response = prediction_client.post("/api/predict", json=VALID_PAYLOAD)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Prediction service is unavailable."}
+    assert "Traceback" not in response.text
+
+
 class FailingPipeline:
     classes_ = ["no", "yes"]
 
