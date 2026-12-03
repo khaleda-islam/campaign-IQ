@@ -51,7 +51,21 @@ uv run --locked uvicorn app.main:app --app-dir src/backend --reload
 The API health check is at <http://127.0.0.1:8000/api/health>, and the
 interactive OpenAPI documentation is at <http://127.0.0.1:8000/docs>. The
 health check reports API service readiness only; it does not check model
-availability. The US-06 foundation does not yet include a prediction route.
+availability.
+
+`POST /api/predict` accepts the approved US-02 feature fields and returns:
+
+```json
+{
+  "prediction": "yes",
+  "probability": 0.5434407461
+}
+```
+
+`prediction` is either `no` or `yes`. `probability` is the model's estimated
+`P(yes)`; it is not established as calibrated and is not a guarantee. Invalid
+fields return HTTP 422 with field-level validation details. Inference failures
+return HTTP 500 without exposing internal stack traces.
 
 Run backend tests:
 
