@@ -42,10 +42,21 @@ npm run typecheck
 npm run build
 ```
 
-Run backend tests after test cases have been added:
+Start the FastAPI development server from the repository root:
 
 ```powershell
-uv run --locked pytest
+uv run --locked uvicorn app.main:app --app-dir src/backend --reload
+```
+
+The API health check is at <http://127.0.0.1:8000/api/health>, and the
+interactive OpenAPI documentation is at <http://127.0.0.1:8000/docs>. The
+health check reports API service readiness only; it does not check model
+availability. The US-06 foundation does not yet include a prediction route.
+
+Run backend tests:
+
+```powershell
+uv run --locked pytest src/tests/backend
 ```
 
 `package-lock.json` and `uv.lock` pin the resolved frontend and Python
