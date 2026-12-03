@@ -1,5 +1,5 @@
 ---
-applyTo: "frontend/**/*.ts,frontend/**/*.tsx,frontend/**/*.css"
+applyTo: "src/frontend/**/*.ts,src/frontend/**/*.tsx,src/frontend/**/*.css"
 ---
 
 # Frontend Instructions

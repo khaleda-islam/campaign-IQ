@@ -81,7 +81,7 @@ The frontend input fields, API schema, and model features must agree. Avoid manu
 Prefer one versioned artifact, such as:
 
 ```text
-backend/model/campaigniq_pipeline.joblib
+src/model/campaigniq_pipeline.joblib
 ```
 
 Only include the model artifact in the public repository if its size and dataset licensing permit it. The application should not depend on private credentials or undisclosed customer information.
@@ -92,32 +92,32 @@ Only include the model artifact in the public repository if its size and dataset
 
 ```text
 campaign-IQ/
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── api/
-│   │   └── schemas/
+├── src/
+│   ├── backend/
+│   │   └── app/
+│   ├── frontend/
+│   │   ├── index.html
+│   │   └── src/
 │   ├── model/
-│   │   └── campaigniq_pipeline.joblib
-│   ├── tests/
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.ts
-├── notebooks/
-│   └── model-development.ipynb
+│   └── tests/
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml
 ├── docs/
 ├── Dockerfile
 ├── .dockerignore
-└── README.md
+├── README.md
+├── package.json
+├── package-lock.json
+├── pyproject.toml
+└── uv.lock
 ```
 
-This is a suggested organization, not a requirement to add every folder. Keep training code and exploratory notebooks separate from the API runtime where practical.
+Frontend, backend, model-work, and test source belongs under `src/`. Keep
+project documentation in `docs/`; the root README is the GitHub landing page.
+Python dependencies are declared in `pyproject.toml` and pinned in `uv.lock`.
+Keep training code and exploratory notebooks separate from the API runtime
+where practical.
 
 ---
 
