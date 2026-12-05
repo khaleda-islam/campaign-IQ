@@ -29,17 +29,43 @@ npm ci
 uv sync --locked --group dev
 ```
 
-Start the frontend development server:
+### 1. Start the backend
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+uv run --locked uvicorn app.main:app --app-dir src/backend --reload
+```
+
+Keep this terminal running. The `PYTHONPATH` setting makes the model package in
+`src/` importable by the backend.
+
+If `uv` is not available but the project virtual environment already exists,
+run the backend with:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+& .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir src/backend --reload
+```
+
+The API health check is at <http://127.0.0.1:8000/api/health>, and the
+interactive OpenAPI documentation is at <http://127.0.0.1:8000/docs>. The
+health check reports API service readiness only; it does not check model
+availability.
+
+### 2. Start the frontend
+
+Open a second terminal at the repository root and run:
 
 ```powershell
 npm run dev
 ```
 
-The Vite server runs at <http://localhost:5173>. During development, requests
-under `/api` are proxied to the local FastAPI server at
-<http://127.0.0.1:8000>; start the backend in a second terminal using the
-command below. The frontend uses relative `/api` paths, so production requests
-remain same-origin without a build-time API host setting.
+Open <http://localhost:5173>. During development, Vite proxies requests under
+`/api` to the FastAPI server at <http://127.0.0.1:8000>. The frontend uses
+relative `/api` paths, so production requests remain same-origin without a
+build-time API host setting.
+
+Stop each development server with `Ctrl+C` in its terminal.
 
 Build and type-check the frontend:
 
@@ -47,17 +73,6 @@ Build and type-check the frontend:
 npm run typecheck
 npm run build
 ```
-
-Start the FastAPI development server from the repository root:
-
-```powershell
-uv run --locked uvicorn app.main:app --app-dir src/backend --reload
-```
-
-The API health check is at <http://127.0.0.1:8000/api/health>, and the
-interactive OpenAPI documentation is at <http://127.0.0.1:8000/docs>. The
-health check reports API service readiness only; it does not check model
-availability.
 
 `POST /api/predict` accepts the approved US-02 feature fields and returns:
 

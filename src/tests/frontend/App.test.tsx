@@ -279,6 +279,43 @@ describe("prediction form", () => {
     expect(screen.queryByRole("heading", { name: "Prediction result" })).toBeNull();
   });
 
+  it("preserves entered values when retrying a failed request", async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("network unavailable"))
+      .mockResolvedValueOnce(
+        jsonResponse({ prediction: "yes", probability: 0.62 }),
+      );
+    render(<App />);
+    fillValidForm();
+    submitForm();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "We couldn't connect to the prediction service",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Retry prediction" }));
+
+    expect(await screen.findByText("Subscribe")).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][1]).toEqual(
+      expect.objectContaining({
+        body: JSON.stringify({
+          age: 42,
+          job: "admin.",
+          marital: "married",
+          education: "secondary",
+          default: "no",
+          balance: 1200,
+          housing: "no",
+          loan: "no",
+          contact: "cellular",
+          pdays: -1,
+          previous: 0,
+          poutcome: "unknown",
+        }),
+      }),
+    );
+  });
+
   it("shows retryable network and server errors without fabricating a result", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("network unavailable"));
     render(<App />);
