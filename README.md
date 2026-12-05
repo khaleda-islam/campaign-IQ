@@ -1,3 +1,10 @@
+---
+title: CampaignIQ
+emoji: 📊
+sdk: docker
+app_port: 7860
+---
+
 # CampaignIQ
 
 CampaignIQ is a full-stack machine-learning application that predicts customer
@@ -99,6 +106,71 @@ status 0.
 
 `package-lock.json` and `uv.lock` pin the resolved frontend and Python
 dependencies. The Python environment is created in the ignored `.venv/` folder.
+
+## Docker production image
+
+The multi-stage Docker build creates the React production bundle, installs only
+the locked Python runtime dependencies, and packages FastAPI and the verified
+model artifact in a non-root runtime image. The Hugging Face Docker Space
+configuration above declares port `7860`; FastAPI binds to `0.0.0.0` and serves
+the frontend and `/api` endpoints from the same origin.
+
+Build and run the image from the repository root:
+
+```powershell
+docker build -t campaigniq:local .
+docker run --rm -p 7860:7860 campaigniq:local
+```
+
+Open <http://localhost:7860>. In another terminal, check the API with:
+
+```powershell
+Invoke-RestMethod http://localhost:7860/api/health
+```
+
+To try a synthetic prediction, send the following JSON to
+`http://localhost:7860/api/predict`:
+
+```json
+{
+  "age": 42,
+  "job": "admin.",
+  "marital": "married",
+  "education": "secondary",
+  "default": "no",
+  "balance": 1200,
+  "housing": "no",
+  "loan": "no",
+  "contact": "cellular",
+  "pdays": -1,
+  "previous": 0,
+  "poutcome": "unknown"
+}
+```
+
+For PowerShell, submit it and then verify an invalid request returns HTTP 422:
+
+```powershell
+$payload = @{
+  age = 42; job = "admin."; marital = "married"; education = "secondary"
+  default = "no"; balance = 1200; housing = "no"; loan = "no"
+  contact = "cellular"; pdays = -1; previous = 0; poutcome = "unknown"
+}
+Invoke-RestMethod http://localhost:7860/api/predict -Method Post `
+  -ContentType "application/json" -Body ($payload | ConvertTo-Json -Compress)
+
+$invalidPayload = $payload.Clone()
+$invalidPayload.age = 17
+try {
+  Invoke-RestMethod http://localhost:7860/api/predict -Method Post `
+    -ContentType "application/json" -Body ($invalidPayload | ConvertTo-Json -Compress)
+} catch {
+  [int]$_.Exception.Response.StatusCode
+}
+```
+
+The invalid request should return `422`. The image includes no training dataset
+or deployment token.
 
 ## Project documentation
 

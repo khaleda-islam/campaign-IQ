@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 import pytest
 from pydantic import ValidationError
 
-from backend.app.main import app
+from backend.app.main import FRONTEND_DIST_DIR, app
 from backend.app.schemas import PredictionRequest, PredictionResponse
 
 
@@ -35,6 +35,16 @@ def test_health_reports_api_readiness_only() -> None:
         "service": "campaigniq-api",
         "readiness": "ready",
     }
+
+
+def test_production_frontend_is_served_at_root_when_built() -> None:
+    if not FRONTEND_DIST_DIR.is_dir():
+        pytest.skip("production frontend bundle is not built")
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "<div id=\"root\"></div>" in response.text
 
 
 def test_openapi_docs_are_available() -> None:
