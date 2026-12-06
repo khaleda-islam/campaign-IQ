@@ -193,5 +193,9 @@ the application.
 
 ## Project documentation
 
+See the [Quick Start User Guide](docs/Quick-Start-User-Guide.md) for local
+installation, Docker usage, a prediction example, verification steps, and
+application screenshots.
+
 See [`docs/`](docs/) for the requirements, architecture, development plan, user
 stories, and selected technology stack.
