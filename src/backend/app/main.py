@@ -10,6 +10,7 @@ from typing import AsyncIterator
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 
 from model.data_preparation import SELECTED_FEATURES
 
@@ -20,6 +21,7 @@ logger = logging.getLogger("campaigniq.api")
 MODEL_DIR = Path(__file__).resolve().parents[2] / "model"
 ARTIFACT_PATH = MODEL_DIR / "campaigniq_pipeline.joblib"
 METADATA_PATH = MODEL_DIR / "campaigniq_pipeline.metadata.json"
+FRONTEND_DIST_DIR = Path(__file__).resolve().parents[3] / "dist"
 
 
 def load_trusted_pipeline() -> object:
@@ -97,3 +99,13 @@ def predict(request: PredictionRequest, http_request: Request) -> PredictionResp
             status_code=500,
             detail="Prediction could not be completed.",
         ) from None
+
+
+# Register the static mount after API endpoints so /api routes always take
+# precedence. Local API-only development remains possible before `npm run build`.
+if FRONTEND_DIST_DIR.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=FRONTEND_DIST_DIR, html=True),
+        name="frontend",
+    )

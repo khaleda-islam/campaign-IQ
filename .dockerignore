@@ -1,0 +1,45 @@
+# Source control and local development environments
+.git
+.venv
+venv
+env
+node_modules
+**/node_modules
+
+# Generated output and caches
+dist
+build
+coverage
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.cache
+.uv-cache
+.vite
+.vitest
+__pycache__
+**/__pycache__
+*.py[cod]
+
+# Training data, tests, and docs are not part of the production image
+data
+src/tests
+docs
+.github
+
+# Secrets and local configuration
+.env
+.env.*
+*.env
+secrets
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary and editor files
+*.log
+*.tmp
+*.temp
+.vscode
+.idea
