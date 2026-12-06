@@ -50,4 +50,4 @@ USER 10001:10001
 
 EXPOSE 7860
 
-CMD ["uvicorn", "app.main:app", "--app-dir", "/app/src/backend", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --app-dir /app/src/backend --host 0.0.0.0 --port \"${PORT:-7860}\""]

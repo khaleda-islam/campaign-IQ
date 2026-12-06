@@ -3,6 +3,7 @@ param(
     [string]$Image = "campaigniq:local",
     [string]$ContainerName = "campaigniq-smoke",
     [int]$Port = 7860,
+    [int]$ContainerPort = 7860,
     [int]$TimeoutSeconds = 180
 )
 
@@ -20,7 +21,10 @@ if ($existingContainer) {
     docker rm -f $ContainerName | Out-Null
 }
 
-docker run -d --name $ContainerName --publish "${Port}:7860" $Image | Out-Null
+docker run -d --name $ContainerName `
+    --env "PORT=$ContainerPort" `
+    --publish "${Port}:$ContainerPort" `
+    $Image | Out-Null
 
 try {
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
