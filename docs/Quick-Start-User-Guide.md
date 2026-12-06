@@ -7,6 +7,13 @@ CampaignIQ is a full-stack prediction application. It accepts twelve
 synthetic or non-identifying campaign attributes, sends them to a FastAPI
 endpoint, and displays a binary model estimate.
 
+## Live demo
+
+Open [CampaignIQ on Render](https://campaigniq-68pw.onrender.com/). The Render
+Free service can spin down after inactivity; its first request afterward may
+take about a minute while the service wakes. If it does not respond, wait and
+retry. Only use synthetic or non-identifying values.
+
 ## 1. Prerequisites
 
 Install:

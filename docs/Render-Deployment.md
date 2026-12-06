@@ -1,8 +1,9 @@
 # Deploy CampaignIQ to Render
 
-CampaignIQ runs as one Docker-based Render Web Service. The existing
-multi-stage image builds the React frontend and serves it with FastAPI, so no
-separate frontend service or API CORS configuration is needed.
+CampaignIQ runs as one Docker-based Render Web Service. The live application is
+[https://campaigniq-68pw.onrender.com/](https://campaigniq-68pw.onrender.com/).
+The multi-stage image builds the React frontend and serves it with FastAPI, so
+no separate frontend service or API CORS configuration is needed.
 
 ## 1. Prepare the repository
 
@@ -44,21 +45,20 @@ the Render-GitHub connection. Confirm the selected service branch is `main`,
 the workflow runs on that branch, and all required checks are green before
 relying on automatic deploys.
 
-## 4. Verify the public service
+## 4. Verified public service
 
-After Render reports the service as **Live**:
+The deployed service was verified at
+[https://campaigniq-68pw.onrender.com/](https://campaigniq-68pw.onrender.com/):
 
-1. Open its `https://<service-name>.onrender.com` URL and confirm the CampaignIQ
-   page loads.
-2. Open `/api/health` on that same URL and verify the JSON response reports
-   `status: "ok"` and `readiness: "ready"`.
-3. Submit the synthetic example from the [Quick Start User Guide](Quick-Start-User-Guide.md).
-4. Submit an invalid value and confirm the API rejects it with HTTP 422.
-5. Record the resulting public URL in the project README only after these
-   checks pass.
+- The homepage loads in a browser with the CampaignIQ title.
+- `/api/health` returns `status: "ok"` and `readiness: "ready"`.
+- A synthetic prediction returns `yes` with probability `0.5434407460648497`.
+- An invalid age of `17` is rejected with HTTP 422.
 
-If a deploy fails, inspect the service's **Events** and **Logs** pages. For a
-local check that emulates Render's port, build the image and run:
+The live URL is recorded in the root README and the
+[Quick Start User Guide](Quick-Start-User-Guide.md). Future deployments can be
+diagnosed in the Render service's **Events** and **Logs** pages. For a local
+check that emulates Render's port, build the image and run:
 
 ```powershell
 docker build -t campaigniq:local .

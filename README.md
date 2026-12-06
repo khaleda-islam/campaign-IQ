@@ -3,6 +3,13 @@
 CampaignIQ is a full-stack machine-learning application that predicts customer
 responses to bank term-deposit campaigns through a web interface and Python API.
 
+**Live demo:** [https://campaigniq-68pw.onrender.com/](https://campaigniq-68pw.onrender.com/)
+
+The free Render service may sleep when idle; allow time for it to wake. Use
+synthetic or non-identifying values only.
+
+**Source repository:** [khaleda-islam/campaign-IQ](https://github.com/khaleda-islam/campaign-IQ)
+
 ## Project layout
 
 ```text
@@ -181,8 +188,7 @@ or deployment token.
 The Docker image can run as one Render Web Service, keeping the React frontend
 and FastAPI API on the same origin. See the [Render deployment guide](docs/Render-Deployment.md)
 for service setup, CI-gated automatic deployment, local Render-port smoke tests,
-and free-tier limitations. Render deployment has not been performed until the
-service is created and verified in the Render dashboard.
+and free-tier limitations.
 
 ## Continuous integration
 
