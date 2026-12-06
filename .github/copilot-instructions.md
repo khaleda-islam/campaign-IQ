@@ -2,7 +2,7 @@
 
 ## Project context
 
-CampaignIQ is planned as a public portfolio application that predicts whether a bank-marketing contact will subscribe to a term deposit. The intended stack is React, TypeScript, Vite, FastAPI, Pydantic, scikit-learn, Docker, GitHub Actions, and a Hugging Face Docker Space.
+CampaignIQ is a public portfolio application that predicts whether a bank-marketing contact will subscribe to a term deposit. The stack is React, TypeScript, Vite, FastAPI, Pydantic, scikit-learn, Docker, GitHub Actions, and a Render Docker Web Service.
 
 The current repository may contain planning documents without an implemented application. Treat the architecture and stack documents as the approved direction, not evidence that code, workflows, model artifacts, or deployment already exist. Inspect the repository before making implementation assumptions.
 
@@ -26,7 +26,7 @@ The current repository may contain planning documents without an implemented app
 - Update directly affected documentation. Do not claim a feature, test, workflow, or deployment exists unless verified in the repository or by an actual run.
 - Use synthetic or non-identifying examples. Do not add real customer records, credentials, or personally identifying information.
 - Treat joblib model artifacts as trusted executable input: only load artifacts produced by the project or another verified trusted source.
-- Do not commit secrets. Deployment credentials such as `HF_TOKEN` belong in GitHub Actions secrets and must never be embedded in frontend assets, Docker image layers, logs, or pull-request workflows.
+- Do not commit secrets. Render deployment authorization is managed through its GitHub integration; do not add Render credentials to frontend assets, Docker image layers, logs, or pull-request workflows.
 - Do not deploy, provision external services, or make other external changes unless explicitly requested and the necessary authorization is available.
 
 ## Collaboration

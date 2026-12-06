@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-This document records the recommended tools and technology for developing and publicly demonstrating CampaignIQ. The selected deployment approach is one **Hugging Face Docker Space** serving the React frontend and FastAPI backend from the same application.
+This document records the recommended tools and technology for developing and publicly demonstrating CampaignIQ. The selected deployment approach is one **Render Docker Web Service** serving the React frontend and FastAPI backend from the same application.
 
 The design is intended for a student portfolio project with a tabular classification model. It favors a clear architecture, simple deployment, and a single public URL.
 
@@ -26,9 +26,9 @@ The design is intended for a student portfolio project with a tabular classifica
 | Model persistence | joblib | Save and load the trained scikit-learn pipeline |
 | Frontend-to-API requests | Browser `fetch` using JSON | Send prediction requests to the same-origin API |
 | Containerization | Docker, using a multi-stage build | Build the frontend and package it with the Python service |
-| Public hosting | Hugging Face Spaces with the Docker SDK | Host the complete application behind one public URL |
+| Public hosting | Render Web Services with Docker | Host the complete application behind one public URL |
 | Version control | Git and GitHub | Maintain source code and project history |
-| CI/CD | GitHub Actions | Run automated checks and deploy successful changes to the Hugging Face Space |
+| CI/CD | GitHub Actions and Render GitHub integration | Run automated checks and deploy passing changes from the configured branch |
 | Python tests | pytest | Test API validation and prediction behavior |
 | Frontend tests | Vitest and React Testing Library | Test important UI behavior |
 | Development environment | Visual Studio Code | Edit, run, debug, and test the project |
@@ -44,7 +44,7 @@ Visitor's browser
        |
        | HTTPS, HTML/CSS/JavaScript
        v
-Hugging Face Docker Space
+Render Docker Web Service
        |
        +-- React static frontend
        |
@@ -55,7 +55,7 @@ Hugging Face Docker Space
               +-- JSON prediction response
 ```
 
-The browser loads the React application from the Space. The frontend calls FastAPI endpoints on the same origin, for example `/api/predict`. FastAPI serves the built frontend files as well as the API. This avoids a separate frontend host, a second public URL, and production cross-origin configuration.
+The browser loads the React application from Render. The frontend calls FastAPI endpoints on the same origin, for example `/api/predict`. FastAPI serves the built frontend files as well as the API. This avoids a separate frontend host, a second public URL, and production cross-origin configuration.
 
 The prediction response should show the predicted outcome and, when supported, the estimated probability. It must explain that this is a model estimate and not a guaranteed result.
 
@@ -106,6 +106,7 @@ campaign-IQ/
 ├── docs/
 ├── Dockerfile
 ├── .dockerignore
+├── render.yaml
 ├── README.md
 ├── package.json
 ├── package-lock.json
@@ -158,7 +159,7 @@ Keep exact setup commands in the repository README and Quick Start User Guide on
 
 ---
 
-## 8. Hugging Face Docker Space Deployment
+## 8. Render Docker Web Service Deployment
 
 ### 8.1 Build and runtime
 
@@ -170,37 +171,38 @@ Use a multi-stage Docker build:
 
 Keep the final image small by excluding notebooks, raw datasets that are not needed at runtime, local environments, caches, and development dependencies.
 
-### 8.2 Space configuration
+### 8.2 Render configuration
 
-Create a Hugging Face Space using the **Docker** SDK. Configure the Space to use the port expected by the container (commonly `7860` for Spaces). The web server must bind to `0.0.0.0`, not just `127.0.0.1`.
+Create a Render **Web Service** using the Docker runtime and the repository `Dockerfile`. The web server binds to `0.0.0.0` and reads the platform-provided `PORT` environment variable; it defaults to `7860` for local runs. Render's default web service port is `10000`.
 
-The Space README metadata should declare the Docker SDK and application port according to Hugging Face's current documentation. Check the current platform instructions before deploying, since hosting configuration and free-tier limits can change.
+Set the service health check to `/api/health`. No application secrets are required. Consult Render's current documentation because free-tier resource limits and behavior can change.
 
 ### 8.3 Automated CI/CD with GitHub Actions
 
 GitHub Actions will automate verification and deployment:
 
-- On pull requests, install dependencies, run backend and frontend tests, and build the Docker image. Pull requests should not deploy to the public Space.
-- On a push or merge to the designated deployment branch (for example, `main`), repeat the checks and deploy only if they pass.
-- The deployment job publishes the application files to the configured Hugging Face Docker Space.
-- Store the Hugging Face access token as a GitHub Actions repository or environment secret named `HF_TOKEN`. Give the token only the permissions required to write to the target Space.
-- Store the Space repository identifier as a non-secret GitHub Actions variable if the workflow needs it.
-- Never print, commit, or expose the token in workflow logs, source files, or pull-request builds. Do not make deployment credentials available to workflows running on untrusted fork pull requests.
+- On pull requests, install dependencies, run backend and frontend tests, and build the Docker image. Pull requests should not deploy to the public service.
+- On a push or merge to the designated deployment branch (`main`), repeat the checks.
+- Connect the GitHub repository to Render and configure automatic deployment **after CI checks pass** on that branch.
+- Render builds and deploys the Docker service after GitHub Actions checks succeed.
+- Render manages its GitHub deployment authorization through the connected account; do not create or store a Render token in the workflow.
+- Do not expose deployment credentials to workflows running on untrusted pull requests.
 
-The workflow should be kept in `.github/workflows/ci-cd.yml`. Use supported, pinned GitHub Actions versions and keep the deployment job dependent on successful tests and the Docker build.
+The workflow is kept in `.github/workflows/ci-cd.yml`. It runs verification and Docker builds without deployment credentials. Render's auto-deploy setting gates deployment on the checks.
 
 ### 8.4 Deployment flow
 
 1. Verify frontend and backend locally.
 2. Build and run the Docker image locally.
 3. Test the health and prediction endpoints through the container.
-4. Create or configure the Hugging Face Docker Space and configure the GitHub Actions deployment secret and variable.
-5. Push the project to GitHub or merge a pull request to the deployment branch.
-6. Confirm the GitHub Actions tests and Docker build pass, then review the deployment result and Space build logs.
-7. Test the public URL in a private browser window.
-8. Add the public demo URL and clear startup expectations to the project README.
+4. Create a Render Docker Web Service connected to the repository and `main` branch.
+5. Configure Render to auto-deploy only after GitHub Actions checks pass.
+6. Merge a pull request or push a change to the deployment branch.
+7. Confirm the GitHub Actions tests and Docker build pass, then review Render deployment events and logs.
+8. Test the public URL in a private browser window.
+9. Add the public demo URL and clear startup expectations to the project README after verification.
 
-The Space is the deployed application. GitHub remains the source repository and portfolio landing page.
+Render is the deployed application. GitHub remains the source repository and portfolio landing page.
 
 ---
 
@@ -241,11 +243,11 @@ The Space is the deployed application. GitHub remains the source repository and 
 
 ## 11. Hosting Limitations
 
-The Hugging Face free hosting tier is suitable for a lightweight demonstration, but it is not a guaranteed always-on production service. Free resources, limits, and policies may change. The Space may sleep after inactivity, leading to a cold start for the next visitor.
+Render's Free web service tier is suitable for a lightweight demonstration, but it is not a guaranteed always-on production service. Free services have limited resources, spin down after inactivity, and can take about a minute to wake. Limits and policies may change.
 
 Before publishing:
 
-- Check the current Hugging Face free-tier resource limits.
+- Check the current Render free-tier resource limits and account usage.
 - Confirm the model and Docker image fit within those limits.
 - Test the expected startup time and memory use.
 - Explain any cold-start delay on the portfolio page.
@@ -258,6 +260,6 @@ Do not promise uninterrupted availability or production-grade service from a fre
 
 The selected implementation is:
 
-**React + TypeScript + Vite + FastAPI + Pydantic + scikit-learn + Pandas + NumPy + joblib + Docker + GitHub Actions + Hugging Face Spaces.**
+**React + TypeScript + Vite + FastAPI + Pydantic + scikit-learn + Pandas + NumPy + joblib + Docker + GitHub Actions + Render.**
 
 This stack keeps the machine-learning work in Python, provides a distinct API layer, supports an interactive frontend, and deploys as one publicly accessible application.

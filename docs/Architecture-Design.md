@@ -10,7 +10,7 @@
 
 This document describes the planned structure and runtime behavior of CampaignIQ. The design supports a public portfolio application that accepts bank-campaign attributes, applies a trained classification pipeline, and displays a prediction through a web interface.
 
-The design uses one Hugging Face Docker Space to host the React frontend and FastAPI backend. GitHub Actions will automate verification and deployment from GitHub.
+The design uses one Render Docker Web Service to host the React frontend and FastAPI backend. GitHub Actions verifies changes; Render deploys from GitHub after CI checks pass.
 
 ---
 
@@ -28,7 +28,7 @@ The design uses one Hugging Face Docker Space to host the React frontend and Fas
 
 ## 3. System Context
 
-CampaignIQ is used by a visitor through a web browser. The browser sends prediction requests to the API served by the same deployed application. Developers maintain source code in GitHub; GitHub Actions checks and deploys changes to the Hugging Face Space.
+CampaignIQ is used by a visitor through a web browser. The browser sends prediction requests to the API served by the same deployed application. Developers maintain source code in GitHub; GitHub Actions verifies changes and Render deploys passing changes from the configured branch.
 
 ```mermaid
 flowchart LR
@@ -36,12 +36,13 @@ flowchart LR
     Browser[Web browser]
     GitHub[GitHub source repository]
     Actions[GitHub Actions]
-    Space[Hugging Face Docker Space]
+    Render[Render Docker Web Service]
 
     Visitor --> Browser
-    Browser <-->|HTTPS| Space
+    Browser <-->|HTTPS| Render
     GitHub --> Actions
-    Actions -->|tests, image build, deployment| Space
+    Actions -->|tests and image build| Repo
+    Repo -->|CI-passing branch commit| Render
 ```
 
 ---
@@ -52,7 +53,7 @@ The Docker container runs the FastAPI application and contains the production-bu
 
 ```mermaid
 flowchart TB
-    subgraph Space[Hugging Face Docker Space]
+    subgraph Render[Render Docker Web Service]
         subgraph Container[CampaignIQ Docker container]
             React[React + TypeScript static bundle]
             API[FastAPI application]
@@ -89,8 +90,8 @@ The diagram represents logical components; the model artifact is loaded by the a
 | Model pipeline | Apply saved preprocessing and produce the classification and supported probability |
 | Model artifact | Persist the fitted preprocessing and classifier pipeline for deployment |
 | Docker image | Package the API, static frontend, runtime dependencies, and model artifact |
-| GitHub Actions | Run tests and container checks, then deploy passing changes to the Space |
-| Hugging Face Space | Build/run the Docker application and provide the public endpoint |
+| GitHub Actions | Run tests and container checks on pull requests and the deployment branch |
+| Render Web Service | Build/run the Docker application and provide the public endpoint |
 
 ---
 
@@ -183,8 +184,7 @@ flowchart LR
     PR[Pull request workflow]
     Main[Merge/push to deployment branch]
     Checks[Tests and Docker build]
-    Deploy[Deploy job]
-    Space[Hugging Face Docker Space]
+    Render[Render Web Service]
     Visitor[Public visitor]
 
     Developer --> Repo
@@ -192,31 +192,30 @@ flowchart LR
     PR --> Checks
     Repo --> Main
     Main --> Checks
-    Checks -->|pass on deployment branch| Deploy
-    Deploy -->|HF_TOKEN secret| Space
-    Visitor --> Space
+    Checks -->|all checks pass| Render
+    Visitor --> Render
 ```
 
 Workflow behavior:
 
 1. Pull requests run frontend/backend tests and build the Docker image.
-2. Pull-request workflows do not deploy and must not receive the Hugging Face token.
+2. Pull-request workflows do not deploy and do not receive deployment credentials.
 3. A push or merge to the designated deployment branch runs the same checks.
-4. Deployment runs only after checks pass and publishes the Space files.
-5. The Hugging Face token is stored as a GitHub Actions secret with only the permissions required to update the Space.
-6. The public Space is checked after deployment.
+4. Render's GitHub integration auto-deploys only after the configured CI checks pass.
+5. Render deployment authorization is managed through the connected GitHub account, not a repository token.
+6. The public Render service is checked after deployment.
 
-The CI job should be able to run tests and build the image without deployment credentials. Pin supported action versions and avoid printing secrets in logs.
+The CI job runs tests and builds the image without deployment credentials. Pin supported action versions and avoid printing secrets in logs.
 
 ---
 
 ## 9. Deployment and Network Boundaries
 
-- Browser-to-Space traffic uses HTTPS.
+- Browser-to-Render traffic uses HTTPS.
 - Frontend-to-API requests use same-origin relative paths such as `/api/predict`.
 - Production CORS configuration should not be needed when the UI and API share the same origin.
-- The container web server must bind to `0.0.0.0` and the port configured for the Space.
-- GitHub Actions accesses the Hugging Face deployment interface using a secret token; that token must never be embedded in the container or frontend bundle.
+- The container web server must bind to `0.0.0.0` and use Render's `PORT` environment variable; the local default is `7860`.
+- Render's GitHub integration handles deployment authorization. No deployment credential is embedded in the container, frontend bundle, or GitHub Actions workflow.
 - The public application should use synthetic or non-identifying inputs and should not persist submitted prediction data unless a separately reviewed requirement is introduced.
 
 ---
@@ -230,9 +229,9 @@ The CI job should be able to run tests and build the image without deployment cr
 | Model artifact missing or incompatible | Fail startup clearly and surface details in server logs |
 | Prediction processing error | Return a server error without exposing secrets or internal stack traces to the visitor |
 | Backend unavailable | Show a connection error and allow the visitor to retry |
-| Space waking from inactivity | The UI should tolerate a longer initial response and inform the visitor if the request times out |
+| Render free service waking from inactivity | The UI should provide loading feedback while a cold-start request is pending |
 | CI test or image build fails | Do not deploy the failing revision |
-| Deployment failure | Preserve the failure status in workflow output and inspect Space build logs |
+| Deployment failure | Inspect Render deployment events and build/runtime logs |
 
 Free hosting may sleep after inactivity and may have changing resource limits. The application is a portfolio demonstration, not a production banking service.
 
@@ -244,8 +243,8 @@ Free hosting may sleep after inactivity and may have changing resource limits. T
 - Validate and constrain all request fields on the backend, even if the UI also validates them.
 - Limit the public API to the fields needed for prediction.
 - Do not log full request payloads if they might contain sensitive values.
-- Keep `HF_TOKEN` in GitHub Actions secrets and restrict it to the target Space.
-- Do not expose deployment secrets to untrusted pull-request workflows.
+- Use Render's GitHub integration for deployment authorization; do not add a Render credential to the repository.
+- Do not expose deployment credentials to untrusted pull-request workflows.
 - Review dataset licensing and model artifact redistribution before publishing.
 - Clearly label predictions as estimates rather than guaranteed outcomes.
 
@@ -269,6 +268,7 @@ campaign-IQ/
 ├── docs/
 ├── Dockerfile
 ├── .dockerignore
+├── render.yaml
 ├── package.json
 ├── package-lock.json
 ├── pyproject.toml
@@ -284,22 +284,22 @@ This is a target design, not a claim that every path or workflow file already ex
 
 | Decision | Rationale |
 |---|---|
-| Host frontend and API in one Docker Space | Gives portfolio visitors one URL and avoids separate production CORS setup |
+| Host frontend and API in one Render Docker Web Service | Gives portfolio visitors one URL and avoids separate production CORS setup |
 | Keep model training offline | Makes startup predictable and keeps inference independent of training data |
 | Use FastAPI and Pydantic | Provides explicit API schemas and validation for Python model-serving code |
 | Bundle preprocessing with the classifier | Reduces training/inference mismatch risk |
 | Use GitHub Actions for CI/CD | Automates checks and reduces risk of publishing an untested change |
-| Use a free public Space for the portfolio demo | Provides a simple public showcase while accepting cold starts and resource limits |
+| Use a free Render Web Service for the portfolio demo | Provides a simple public showcase while accepting cold starts and resource limits |
 
 ---
 
 ## 14. Architecture Acceptance Checks
 
-- [ ] A browser can load the frontend from the public Space URL.
+- [ ] A browser can load the frontend from the public Render URL.
 - [ ] The frontend can call the same-origin health and prediction endpoints.
 - [ ] Invalid requests are rejected by the backend with clear errors.
 - [ ] The API loads and uses the saved preprocessing/model pipeline.
 - [ ] A Docker image can be built and tested locally.
 - [ ] Pull-request workflows run checks without exposing deployment credentials.
-- [ ] Passing changes on the deployment branch can update the Space.
+- [ ] Passing changes on the deployment branch can update the Render service after CI passes.
 - [ ] The public demo communicates prediction uncertainty and does not use real customer data.

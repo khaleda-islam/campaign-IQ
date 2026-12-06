@@ -218,7 +218,7 @@ The previously listed US-19 Quiz-on-ML story is omitted because that deliverable
 
 - The Docker build creates the frontend production bundle and includes it in the runtime image.
 - FastAPI serves the frontend and API from the same origin.
-- The server binds to `0.0.0.0` and uses the port configured for the Hugging Face Space.
+- The server binds to `0.0.0.0` and uses the hosting platform's `PORT` environment variable, defaulting to `7860` locally.
 - The runtime image excludes development-only dependencies, local environments, caches, and unnecessary training data.
 - The image builds successfully using only repository files and documented build inputs.
 
@@ -251,31 +251,30 @@ The previously listed US-19 Quiz-on-ML story is omitted because that deliverable
 - A workflow under `.github/workflows/` runs backend and frontend checks on pull requests.
 - The workflow builds the Docker image.
 - Failed tests or image builds fail the workflow.
-- Pull-request workflows do not deploy and do not receive the Hugging Face deployment token.
+- Pull-request workflows do not deploy and do not receive deployment credentials.
 - Workflow actions and dependency versions are maintained intentionally and no secrets are printed in logs.
 
 ---
 
-### US-15 — Deploy passing changes to Hugging Face Spaces
+### US-15 — Deploy passing changes to Render
 
-**As a** project submitter, **I want** successful changes on the deployment branch published to a Hugging Face Docker Space, **so that** visitors can access the application through one public URL.
+**As a** project submitter, **I want** successful changes on the deployment branch published to a Render Docker Web Service, **so that** visitors can access the application through one public URL.
 
 **Dependencies:** US-13, US-14
 
 **Acceptance criteria:**
 
-- A Hugging Face Docker Space is configured for the application and correct container port.
-- A GitHub Actions deployment job runs only after required checks pass on the designated branch.
-- The Hugging Face write token is stored as a GitHub Actions secret and has only the required permissions.
-- Deployment credentials are not available to untrusted pull-request workflows.
-- The workflow reports deployment failures and provides enough information to inspect Space build logs.
+- A Render Docker Web Service is configured to build the repository Dockerfile and use the service-provided `PORT`.
+- Render auto-deploys from the designated branch only after GitHub Actions checks pass.
+- Render deployment authorization is managed through its GitHub integration; no Render credential is stored in source or passed to pull-request workflows.
+- Render build and runtime failures can be diagnosed using the service's deployment events and logs.
 - The resulting public URL is recorded in the project README.
 
 ---
 
 ### US-16 — Verify and present the public demo safely
 
-**As a** portfolio visitor, **I want** the public demo to load and clearly explain its predictions, **so that** I can try the application and understand its limitations.
+**As a** portfolio visitor, **I want** the public Render demo to load and clearly explain its predictions, **so that** I can try the application and understand its limitations.
 
 **Dependencies:** US-15
 
@@ -283,10 +282,10 @@ The previously listed US-19 Quiz-on-ML story is omitted because that deliverable
 
 - The public URL is tested in a browser after deployment.
 - The UI and API work at the same origin and a valid prediction can be completed.
-- The UI handles a cold start or delayed response with useful feedback.
+- The UI handles Render cold starts or delayed responses with useful feedback.
 - The public demo uses synthetic or non-identifying example inputs.
 - The site does not promise continuous availability or guaranteed prediction accuracy.
-- The public README explains the project, links to the demo and source repository, and notes any expected cold-start delay.
+- The public README explains the project, links to the Render demo and source repository, and notes the free-plan cold-start behavior.
 
 ---
 
@@ -317,7 +316,7 @@ The previously listed US-19 Quiz-on-ML story is omitted because that deliverable
 - The video is approximately five minutes.
 - It demonstrates the UI, one complete prediction, the API/model workflow, and relevant model evaluation.
 - The presenter explains the model at a level appropriate to the course and acknowledges limitations.
-- The demonstration is tested before submission and has a backup plan, such as screenshots, if the free Space is waking or unavailable.
+- The demonstration is tested before submission and has a backup plan, such as screenshots, if the free Render service is waking or unavailable.
 
 ---
 
