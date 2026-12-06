@@ -128,6 +128,17 @@ Open <http://localhost:7860>. In another terminal, check the API with:
 Invoke-RestMethod http://localhost:7860/api/health
 ```
 
+For a repeatable container smoke test, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-docker.ps1 -Port 7860
+```
+
+The script verifies the frontend root, `/api/health`, a valid synthetic
+prediction, and an invalid request that must return HTTP 422. It starts and
+removes a temporary container. If port `7860` is already in use, stop the
+existing container or pass another host port, for example `-Port 17860`.
+
 To try a synthetic prediction, send the following JSON to
 `http://localhost:7860/api/predict`:
 
@@ -171,6 +182,14 @@ try {
 
 The invalid request should return `422`. The image includes no training dataset
 or deployment token.
+
+## Continuous integration
+
+GitHub Actions runs backend and model tests, frontend type-checking and tests,
+the frontend production build, and the Docker image build for pull requests and
+pushes to `main`. A failed test or build fails the workflow. The pull-request
+and CI jobs contain no Hugging Face deployment credentials and do not publish
+the application.
 
 ## Project documentation
 
