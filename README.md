@@ -1,10 +1,3 @@
----
-title: CampaignIQ
-emoji: 📊
-sdk: docker
-app_port: 7860
----
-
 # CampaignIQ
 
 CampaignIQ is a full-stack machine-learning application that predicts customer
@@ -111,9 +104,9 @@ dependencies. The Python environment is created in the ignored `.venv/` folder.
 
 The multi-stage Docker build creates the React production bundle, installs only
 the locked Python runtime dependencies, and packages FastAPI and the verified
-model artifact in a non-root runtime image. The Hugging Face Docker Space
-configuration above declares port `7860`; FastAPI binds to `0.0.0.0` and serves
-the frontend and `/api` endpoints from the same origin.
+model artifact in a non-root runtime image. The server binds to `0.0.0.0` and
+uses the `PORT` environment variable when provided (Render supplies it for web
+services), with local default port `7860`.
 
 Build and run the image from the repository root:
 
@@ -183,19 +176,30 @@ try {
 The invalid request should return `422`. The image includes no training dataset
 or deployment token.
 
+## Deploy to Render
+
+The Docker image can run as one Render Web Service, keeping the React frontend
+and FastAPI API on the same origin. See the [Render deployment guide](docs/Render-Deployment.md)
+for service setup, CI-gated automatic deployment, local Render-port smoke tests,
+and free-tier limitations. Render deployment has not been performed until the
+service is created and verified in the Render dashboard.
+
 ## Continuous integration
 
 GitHub Actions runs backend and model tests, frontend type-checking and tests,
 the frontend production build, and the Docker image build for pull requests and
-pushes to `main`. A failed test or build fails the workflow. The pull-request
-and CI jobs contain no Hugging Face deployment credentials and do not publish
-the application.
+pushes to `main`. A failed test or build fails the workflow. Pull-request jobs
+do not deploy or receive deployment credentials. The [Render Blueprint](render.yaml)
+configures automatic deployment from `main` only after CI checks pass.
 
 ## Project documentation
 
 See the [Quick Start User Guide](docs/Quick-Start-User-Guide.md) for local
 installation, Docker usage, a prediction example, verification steps, and
 application screenshots.
+
+See the [Render deployment guide](docs/Render-Deployment.md) for account setup,
+service verification, and free-tier limitations.
 
 See [`docs/`](docs/) for the requirements, architecture, development plan, user
 stories, and selected technology stack.
