@@ -1,0 +1,168 @@
+{
+  "artifact": "campaigniq_pipeline.joblib",
+  "artifact_sha256": "617ad6eb0802817e438809a05b50180bf3c583ca47cf5cf10b72e16c9ffee29d",
+  "classifier": {
+    "decision_rule": "predict yes when P(yes) >= 0.50; otherwise no",
+    "decision_threshold": 0.5,
+    "estimator": "sklearn.linear_model.LogisticRegression",
+    "parameters": {
+      "class_weight": "balanced",
+      "max_iter": 1000,
+      "random_state": 42,
+      "solver": "lbfgs"
+    }
+  },
+  "feature_order": [
+    "age",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "balance",
+    "housing",
+    "loan",
+    "contact",
+    "pdays",
+    "previous",
+    "poutcome"
+  ],
+  "features": {
+    "age": {
+      "provisional_bounds_inclusive": [
+        18,
+        95
+      ],
+      "type": "integer"
+    },
+    "balance": {
+      "provisional_bounds_inclusive": [
+        -8019,
+        102127
+      ],
+      "type": "integer"
+    },
+    "contact": {
+      "categories": [
+        "cellular",
+        "telephone",
+        "unknown"
+      ],
+      "type": "categorical"
+    },
+    "default": {
+      "categories": [
+        "no",
+        "yes"
+      ],
+      "type": "categorical"
+    },
+    "education": {
+      "categories": [
+        "primary",
+        "secondary",
+        "tertiary",
+        "unknown"
+      ],
+      "type": "categorical"
+    },
+    "housing": {
+      "categories": [
+        "no",
+        "yes"
+      ],
+      "type": "categorical"
+    },
+    "job": {
+      "categories": [
+        "admin.",
+        "blue-collar",
+        "entrepreneur",
+        "housemaid",
+        "management",
+        "retired",
+        "self-employed",
+        "services",
+        "student",
+        "technician",
+        "unemployed",
+        "unknown"
+      ],
+      "type": "categorical"
+    },
+    "loan": {
+      "categories": [
+        "no",
+        "yes"
+      ],
+      "type": "categorical"
+    },
+    "marital": {
+      "categories": [
+        "divorced",
+        "married",
+        "single"
+      ],
+      "type": "categorical"
+    },
+    "pdays": {
+      "provisional_bounds_inclusive": [
+        -1,
+        871
+      ],
+      "type": "integer"
+    },
+    "poutcome": {
+      "categories": [
+        "failure",
+        "other",
+        "success",
+        "unknown"
+      ],
+      "type": "categorical"
+    },
+    "previous": {
+      "provisional_bounds_inclusive": [
+        0,
+        275
+      ],
+      "type": "integer"
+    }
+  },
+  "model_version": "1.0.0",
+  "pipeline_steps": [
+    "preprocessor",
+    "classifier"
+  ],
+  "probability_note": "predict_proba outputs are model probability estimates; calibration has not been tested and they are not established as calibrated.",
+  "runtime": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.14.3",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "target": {
+    "column": "y",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "positive_label": "yes"
+  },
+  "training_source": {
+    "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306",
+    "class_distribution": {
+      "no": 39922,
+      "yes": 5289
+    },
+    "dataset": "UCI Bank Marketing, Dataset 222, bank-full.csv",
+    "default_local_path": "data/raw/bank-full.csv",
+    "doi": "https://doi.org/10.24432/C5K306",
+    "input_file_name": "bank-full.csv",
+    "license": "CC BY 4.0",
+    "official_page": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+    "records_serialized": false,
+    "rows_used": 45211
+  }
+}

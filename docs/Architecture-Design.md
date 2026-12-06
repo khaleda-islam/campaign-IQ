@@ -255,26 +255,24 @@ Free hosting may sleep after inactivity and may have changing resource limits. T
 
 ```text
 campaign-IQ/
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── api/
-│   │   ├── schemas/
-│   │   └── services/
+├── src/
+│   ├── backend/
+│   │   └── app/
+│   ├── frontend/
+│   │   ├── index.html
+│   │   └── src/
 │   ├── model/
-│   │   └── campaigniq_pipeline.joblib
-│   ├── tests/
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   ├── package.json
-│   └── vite.config.ts
+│   └── tests/
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml
 ├── docs/
 ├── Dockerfile
 ├── .dockerignore
+├── package.json
+├── package-lock.json
+├── pyproject.toml
+├── uv.lock
 └── README.md
 ```
 
