@@ -1,146 +1,159 @@
 # CampaignIQ
 
-CampaignIQ is a full-stack machine-learning application that predicts customer
-responses to bank term-deposit campaigns through a web interface and Python API.
+**An end-to-end machine-learning and AI application for estimating bank term-deposit campaign responses.**
 
-**Live demo:** [https://campaigniq-68pw.onrender.com/](https://campaigniq-68pw.onrender.com/)
+CampaignIQ brings together a React web interface, a validated FastAPI endpoint, and a trained scikit-learn pipeline. Try the live demo or explore the source code:
 
-The free Render service may sleep when idle; allow time for it to wake. Use
-synthetic or non-identifying values only.
+| Live demo | Source code |
+|---|---|
+| [campaigniq-68pw.onrender.com](https://campaigniq-68pw.onrender.com/) | [khaleda-islam/campaign-IQ](https://github.com/khaleda-islam/campaign-IQ) |
 
-**Source repository:** [khaleda-islam/campaign-IQ](https://github.com/khaleda-islam/campaign-IQ)
+> **Demo notice:** The Render free service may take about a minute to wake after inactivity. Use synthetic or non-identifying values only. CampaignIQ is a portfolio demonstration; its estimates are not financial advice, guaranteed outcomes, or suitable for automated decisions.
 
-## Project layout
+---
 
-```text
-src/
-├── backend/   # FastAPI application
-├── frontend/  # React and TypeScript application
-├── model/     # Model development code and artifacts
-└── tests/     # Backend and frontend tests
-docs/          # Project documentation
-```
+## Application Screenshots
 
-The root `README.md` is the GitHub project landing page; project design and
-planning documents are kept in `docs/`.
+### CampaignIQ home page
 
-## Local setup
+![CampaignIQ home page](docs/screenshots/CampainIQ-HomePage.png)
 
-Install Node.js 24.x with npm, Python 3.12–3.14, and
-[uv](https://docs.astral.sh/uv/getting-started/installation/).
+### Prediction form and result
 
-From the repository root, install the locked dependencies:
+<p align="center">
+  <img src="docs/screenshots/CampainIQ-Prediction-Form.png" alt="CampaignIQ prediction form with synthetic example values" width="48%">
+  <img src="docs/screenshots/CampainIQ-Prediction-Result.png" alt="CampaignIQ prediction result with estimate and probability" width="48%">
+</p>
+
+---
+
+## Architecture
+
+The production Docker image serves the React application and FastAPI API from one Render Web Service. The API validates each request and uses the trusted, saved model pipeline; preprocessing and model training happen offline.
+
+![CampaignIQ runtime and delivery architecture](docs/campaigniq-architecture.svg)
+
+### Main components
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Web interface | React, TypeScript, Vite | Collect the 12 supported attributes, validate form input, and display results |
+| API | FastAPI, Pydantic | Validate requests and return predictions or actionable errors |
+| Model pipeline | scikit-learn | Apply fitted preprocessing and logistic-regression classification |
+| Model artifact | joblib | Store the trained pipeline; the API verifies its integrity and feature order at startup |
+| Production packaging | Docker | Package the API, frontend build, runtime dependencies, and model artifact |
+| CI and hosting | GitHub Actions, Render | Run project checks and host the public application |
+
+---
+
+## Features
+
+- **Interactive prediction form** with validation for 12 supported bank-marketing attributes.
+- **Backend validation** with field constraints and clear HTTP 422 responses for invalid inputs.
+- **Saved inference pipeline** so the fitted preprocessing used by the classifier is applied consistently at prediction time.
+- **Prediction response** with a `yes` or `no` estimate and the model's `P(yes)` output.
+- **Responsive application errors** for loading, validation, network, and server-failure states.
+- **Single-origin deployment** serving the React frontend and API from one Docker Web Service.
+- **Automated verification** for model, API, frontend, and container behavior.
+
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend and API | Python, FastAPI, Pydantic, Uvicorn |
+| Machine learning and data | scikit-learn, pandas, NumPy, joblib |
+| Testing | pytest, Vitest, React Testing Library |
+| Packaging and deployment | Docker, GitHub Actions, Render |
+| Dependency management | npm, uv |
+
+---
+
+## Engineering Approach
+
+I developed CampaignIQ with an AI-assisted workflow using GitHub Copilot, including multiple models, project-specific instructions, reusable skills, and specialist agents. I used Copilot to support focused work across the machine-learning, frontend, API, and deployment areas, while reviewing the implementation and verifying behavior with tests and builds.
+
+The repository captures this workflow in:
+
+- **Project guidance** in [Copilot instructions](.github/copilot-instructions.md), plus focused [Python](.github/instructions/python.instructions.md) and [frontend](.github/instructions/frontend.instructions.md) conventions.
+- **Reusable skills** for [model training and evaluation](.github/skills/train-evaluate-model/SKILL.md), [prediction-form development](.github/skills/build-prediction-form/SKILL.md), [API implementation](.github/skills/implement-prediction-api/SKILL.md), [Docker build and testing](.github/skills/build-and-test-docker-app/SKILL.md), and [Render deployment](.github/skills/render-deployment/SKILL.md).
+- **Specialist agents** with bounded responsibilities for [ML](.github/agents/campaigniq-ml-engineer.agent.md), [frontend](.github/agents/campaigniq-frontend-engineer.agent.md), [API](.github/agents/campaigniq-api-engineer.agent.md), [platform](.github/agents/campaigniq-platform-engineer.agent.md), and [quality review](.github/agents/campaigniq-quality-reviewer.agent.md).
+- **Automated verification** through the [GitHub Actions workflow](.github/workflows/ci-cd.yml), which runs backend and model tests, frontend checks and tests, and a Docker image build.
+
+This collaboration helped me practice end-to-end software and ML engineering: defining contracts, keeping preprocessing consistent between training and inference, building accessible UI and validated APIs, packaging the application, and documenting model limitations. Copilot supported development; the deployed prediction itself uses the project's saved scikit-learn pipeline, not a generative AI service.
+
+---
+
+## Model and Evaluation
+
+CampaignIQ uses a class-weighted logistic-regression baseline trained on the UCI Bank Marketing dataset. The evaluation uses one stratified 80/20 split with seed 42. Preprocessing is fitted on the training partition only, then saved with the classifier as a single inference pipeline.
+
+Held-out results for the `yes` class:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 0.6865 |
+| Precision | 0.2189 |
+| Recall | 0.6541 |
+| F1-score | 0.3280 |
+
+These metrics describe a baseline trade-off, not production readiness. In particular, the accuracy is lower than the 88.3% an always-`no` prediction would achieve on this imbalanced test set. The model identifies more `yes` cases than that trivial baseline, but many of its `yes` predictions are false positives.
+
+The returned probability is the model's `P(yes)` output; calibration has not been established. The dataset describes historical Portuguese bank phone campaigns from 2008–2010, and no prospective validation, fairness assessment, cross-validation, or real-world outcome validation has been completed. See [Model Evaluation](docs/Model-Evaluation-US-04.md) for methodology and limitations.
+
+**Dataset attribution:** Moro, S., Rita, P., & Cortez, P. (2014). *Bank Marketing* [Dataset]. UCI Machine Learning Repository. [https://doi.org/10.24432/C5K306](https://doi.org/10.24432/C5K306). Licensed CC BY 4.0.
+
+---
+
+## Run Locally
+
+### Prerequisites
+
+- Node.js 24.x and npm
+- Python 3.12–3.14
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Docker Desktop, if you want to run the container
+
+### Install dependencies
+
+From the repository root:
 
 ```powershell
 npm ci
 uv sync --locked --group dev
 ```
 
-### 1. Start the backend
+### Start the backend
+
+In one PowerShell terminal:
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path .\src).Path
 uv run --locked uvicorn app.main:app --app-dir src/backend --reload
 ```
 
-Keep this terminal running. The `PYTHONPATH` setting makes the model package in
-`src/` importable by the backend.
+The API is available at `http://127.0.0.1:8000`. Its interactive documentation is at `http://127.0.0.1:8000/docs`.
 
-If `uv` is not available but the project virtual environment already exists,
-run the backend with:
+### Start the frontend
 
-```powershell
-$env:PYTHONPATH = (Resolve-Path .\src).Path
-& .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir src/backend --reload
-```
-
-The API health check is at <http://127.0.0.1:8000/api/health>, and the
-interactive OpenAPI documentation is at <http://127.0.0.1:8000/docs>. The
-health check reports API service readiness only; it does not check model
-availability.
-
-### 2. Start the frontend
-
-Open a second terminal at the repository root and run:
+In a second terminal at the repository root:
 
 ```powershell
 npm run dev
 ```
 
-Open <http://localhost:5173>. During development, Vite proxies requests under
-`/api` to the FastAPI server at <http://127.0.0.1:8000>. The frontend uses
-relative `/api` paths, so production requests remain same-origin without a
-build-time API host setting.
+Open `http://localhost:5173`. During development, Vite proxies `/api` requests to the backend on port `8000`.
 
-Stop each development server with `Ctrl+C` in its terminal.
+---
 
-Build and type-check the frontend:
+## API
 
-```powershell
-npm run typecheck
-npm run build
-```
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Reports API service readiness; it does not check model availability |
+| `POST` | `/api/predict` | Validates the supplied attributes and returns a prediction |
 
-`POST /api/predict` accepts the approved US-02 feature fields and returns:
-
-```json
-{
-  "prediction": "yes",
-  "probability": 0.5434407461
-}
-```
-
-`prediction` is either `no` or `yes`. `probability` is the model's estimated
-`P(yes)`; it is not established as calibrated and is not a guarantee. Invalid
-fields return HTTP 422 with field-level validation details. Inference failures
-return HTTP 500 without exposing internal stack traces.
-
-Run backend tests:
-
-```powershell
-uv run --locked pytest src/tests/backend
-```
-
-Expected result: pytest completes with all backend tests passing and exits with
-status 0.
-
-`package-lock.json` and `uv.lock` pin the resolved frontend and Python
-dependencies. The Python environment is created in the ignored `.venv/` folder.
-
-## Docker production image
-
-The multi-stage Docker build creates the React production bundle, installs only
-the locked Python runtime dependencies, and packages FastAPI and the verified
-model artifact in a non-root runtime image. The server binds to `0.0.0.0` and
-uses the `PORT` environment variable when provided (Render supplies it for web
-services), with local default port `7860`.
-
-Build and run the image from the repository root:
-
-```powershell
-docker build -t campaigniq:local .
-docker run --rm -p 7860:7860 campaigniq:local
-```
-
-Open <http://localhost:7860>. In another terminal, check the API with:
-
-```powershell
-Invoke-RestMethod http://localhost:7860/api/health
-```
-
-For a repeatable container smoke test, run:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-docker.ps1 -Port 7860
-```
-
-The script verifies the frontend root, `/api/health`, a valid synthetic
-prediction, and an invalid request that must return HTTP 422. It starts and
-removes a temporary container. If port `7860` is already in use, stop the
-existing container or pass another host port, for example `-Port 17860`.
-
-To try a synthetic prediction, send the following JSON to
-`http://localhost:7860/api/predict`:
+Example request using synthetic values:
 
 ```json
 {
@@ -159,53 +172,89 @@ To try a synthetic prediction, send the following JSON to
 }
 ```
 
-For PowerShell, submit it and then verify an invalid request returns HTTP 422:
+Example response shape:
 
-```powershell
-$payload = @{
-  age = 42; job = "admin."; marital = "married"; education = "secondary"
-  default = "no"; balance = 1200; housing = "no"; loan = "no"
-  contact = "cellular"; pdays = -1; previous = 0; poutcome = "unknown"
-}
-Invoke-RestMethod http://localhost:7860/api/predict -Method Post `
-  -ContentType "application/json" -Body ($payload | ConvertTo-Json -Compress)
-
-$invalidPayload = $payload.Clone()
-$invalidPayload.age = 17
-try {
-  Invoke-RestMethod http://localhost:7860/api/predict -Method Post `
-    -ContentType "application/json" -Body ($invalidPayload | ConvertTo-Json -Compress)
-} catch {
-  [int]$_.Exception.Response.StatusCode
+```json
+{
+  "prediction": "yes",
+  "probability": 0.5434
 }
 ```
 
-The invalid request should return `422`. The image includes no training dataset
-or deployment token.
+The probability above is illustrative. For no prior contact, use `pdays: -1`, `previous: 0`, and `poutcome: "unknown"` together. The API rejects extra fields and invalid combinations.
 
-## Deploy to Render
+---
 
-The Docker image can run as one Render Web Service, keeping the React frontend
-and FastAPI API on the same origin. See the [Render deployment guide](docs/Render-Deployment.md)
-for service setup, CI-gated automatic deployment, local Render-port smoke tests,
-and free-tier limitations.
+## Docker
 
-## Continuous integration
+Build and run the production image from the repository root:
 
-GitHub Actions runs backend and model tests, frontend type-checking and tests,
-the frontend production build, and the Docker image build for pull requests and
-pushes to `main`. A failed test or build fails the workflow. Pull-request jobs
-do not deploy or receive deployment credentials. The [Render Blueprint](render.yaml)
-configures automatic deployment from `main` only after CI checks pass.
+```powershell
+docker build -t campaigniq:local .
+docker run --rm -p 7860:7860 campaigniq:local
+```
 
-## Project documentation
+Open `http://localhost:7860`. Check API readiness at `http://localhost:7860/api/health`.
 
-See the [Quick Start User Guide](docs/Quick-Start-User-Guide.md) for local
-installation, Docker usage, a prediction example, verification steps, and
-application screenshots.
+Run the container smoke test with Docker Desktop running:
 
-See the [Render deployment guide](docs/Render-Deployment.md) for account setup,
-service verification, and free-tier limitations.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-docker.ps1 -Port 7860
+```
 
-See [`docs/`](docs/) for the requirements, architecture, development plan, user
-stories, and selected technology stack.
+The script checks the frontend, health endpoint, a valid synthetic prediction, and rejection of an invalid request.
+
+---
+
+## Tests and Build
+
+Run the backend and model tests:
+
+```powershell
+uv run --locked pytest
+```
+
+Run frontend tests and the production build:
+
+```powershell
+npm test
+npm run build
+```
+
+The build command also runs the TypeScript type-check. GitHub Actions runs the project checks and Docker build on pull requests and pushes to `main`. Render is configured to deploy from `main` after CI checks pass.
+
+---
+
+## Project Structure
+
+```text
+campaign-IQ/
+├── data/
+│   └── raw/                         # Source dataset used for model development
+├── docs/
+│   ├── screenshots/                 # Application screenshots
+│   ├── Architecture-Design.md       # Architecture decisions and diagrams
+│   ├── Model-Evaluation-US-04.md    # Evaluation results and limitations
+│   ├── Quick-Start-User-Guide.md    # Detailed local usage guide
+│   ├── Render-Deployment.md         # Render setup and deployment notes
+│   └── campaigniq-architecture.svg  # Runtime and delivery architecture image
+├── scripts/
+│   └── smoke-docker.ps1             # Container smoke test
+├── src/
+│   ├── backend/app/                 # FastAPI application and schemas
+│   ├── frontend/                    # React and TypeScript application
+│   ├── model/                       # Data preparation, training, and artifact
+│   └── tests/                       # Backend, frontend, and model tests
+├── Dockerfile
+├── package.json
+└── pyproject.toml
+```
+
+## Further Documentation
+
+- [Quick Start User Guide](docs/Quick-Start-User-Guide.md)
+- [Architecture Design](docs/Architecture-Design.md)
+- [Dataset and Feature Contract](docs/Dataset-and-Feature-Contract.md)
+- [Model Evaluation](docs/Model-Evaluation-US-04.md)
+- [Render Deployment](docs/Render-Deployment.md)
+- [User Stories](docs/User-Stories.md)

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title description">
+  <title id="title">CampaignIQ application architecture</title>
+  <desc id="description">A browser uses the React frontend and same-origin FastAPI prediction API in a Render Docker service. FastAPI validates requests and calls a saved scikit-learn pipeline. GitHub Actions checks the source before Render deployment.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52708f"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16866a"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #52657d; }
+      .section { font-size: 18px; font-weight: 700; }
+      .label { font-size: 17px; font-weight: 700; }
+      .detail { font-size: 13px; fill: #52657d; }
+      .flow { font-size: 12px; fill: #52657d; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="820" fill="#f5f8fc"/>
+  <text x="54" y="58" class="title">CampaignIQ | Application Architecture</text>
+  <text x="54" y="86" class="subtitle">Single-origin web app · validated inference API · saved ML pipeline · CI-gated deployment</text>
+
+  <rect x="42" y="112" width="1356" height="404" rx="18" fill="#ffffff" stroke="#cfdae8" stroke-width="2"/>
+  <text x="68" y="146" class="section">Runtime · Render Docker Web Service</text>
+
+  <rect x="70" y="248" width="190" height="112" rx="14" fill="#eef4ff" stroke="#93add1" stroke-width="2"/>
+  <text x="165" y="286" text-anchor="middle" class="label">Visitor browser</text>
+  <text x="165" y="312" text-anchor="middle" class="detail">Campaign attributes</text>
+  <text x="165" y="334" text-anchor="middle" class="detail">and prediction result</text>
+
+  <rect x="310" y="174" width="1056" height="300" rx="16" fill="#f8fbff" stroke="#9bb2ce" stroke-width="2" stroke-dasharray="9 7"/>
+  <text x="338" y="207" class="section">CampaignIQ production container</text>
+
+  <rect x="355" y="252" width="250" height="116" rx="13" fill="#eaf3ff" stroke="#7ea5d3" stroke-width="2"/>
+  <text x="480" y="289" text-anchor="middle" class="label">React + TypeScript</text>
+  <text x="480" y="316" text-anchor="middle" class="detail">Production-built interface</text>
+  <text x="480" y="338" text-anchor="middle" class="detail">Static assets served by API</text>
+
+  <rect x="700" y="252" width="270" height="116" rx="13" fill="#e9f8f2" stroke="#65aa91" stroke-width="2"/>
+  <text x="835" y="289" text-anchor="middle" class="label">FastAPI + Pydantic</text>
+  <text x="835" y="316" text-anchor="middle" class="detail">Request validation</text>
+  <text x="835" y="338" text-anchor="middle" class="detail">/api/predict · /api/health</text>
+
+  <rect x="1050" y="235" width="278" height="108" rx="13" fill="#fff5e8" stroke="#d6a35c" stroke-width="2"/>
+  <text x="1189" y="272" text-anchor="middle" class="label">scikit-learn pipeline</text>
+  <text x="1189" y="299" text-anchor="middle" class="detail">Fitted preprocessing</text>
+  <text x="1189" y="321" text-anchor="middle" class="detail">+ logistic regression</text>
+
+  <rect x="1074" y="384" width="230" height="62" rx="12" fill="#fffaf0" stroke="#d6a35c" stroke-width="2"/>
+  <text x="1189" y="410" text-anchor="middle" class="label">Verified joblib artifact</text>
+  <text x="1189" y="431" text-anchor="middle" class="detail">Loaded once at startup</text>
+
+  <line x1="260" y1="304" x2="348" y2="304" stroke="#52708f" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="304" y="288" text-anchor="middle" class="flow">HTTPS</text>
+  <line x1="605" y1="310" x2="692" y2="310" stroke="#52708f" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="648" y="292" text-anchor="middle" class="flow">same-origin JSON</text>
+  <line x1="970" y1="310" x2="1042" y2="310" stroke="#52708f" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="1006" y="292" text-anchor="middle" class="flow">validated input</text>
+  <line x1="1189" y1="376" x2="1189" y2="351" stroke="#d09a48" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+
+  <rect x="42" y="548" width="1356" height="224" rx="18" fill="#ffffff" stroke="#cfdae8" stroke-width="2"/>
+  <text x="68" y="584" class="section">Build and delivery</text>
+
+  <rect x="86" y="624" width="280" height="94" rx="13" fill="#eef4ff" stroke="#93add1" stroke-width="2"/>
+  <text x="226" y="662" text-anchor="middle" class="label">GitHub repository</text>
+  <text x="226" y="688" text-anchor="middle" class="detail">Application source and tests</text>
+
+  <rect x="548" y="624" width="310" height="94" rx="13" fill="#e9f8f2" stroke="#65aa91" stroke-width="2"/>
+  <text x="703" y="662" text-anchor="middle" class="label">GitHub Actions</text>
+  <text x="703" y="688" text-anchor="middle" class="detail">Tests · type-check · Docker build</text>
+
+  <rect x="1040" y="624" width="280" height="94" rx="13" fill="#f2edff" stroke="#a491d0" stroke-width="2"/>
+  <text x="1180" y="662" text-anchor="middle" class="label">Render Web Service</text>
+  <text x="1180" y="688" text-anchor="middle" class="detail">Deploy after CI checks pass</text>
+
+  <line x1="366" y1="671" x2="540" y2="671" stroke="#16866a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="453" y="652" text-anchor="middle" class="flow">push / pull request</text>
+  <line x1="858" y1="671" x2="1032" y2="671" stroke="#16866a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="945" y="652" text-anchor="middle" class="flow">checks pass</text>
+</svg>

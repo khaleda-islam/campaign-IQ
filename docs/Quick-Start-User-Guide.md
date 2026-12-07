@@ -268,5 +268,6 @@ uncalibrated model estimate rather than a guaranteed outcome or financial advice
 - [Architecture](Architecture-Design.md)
 - [Dataset and feature contract](Dataset-and-Feature-Contract.md)
 - [Model evaluation](Model-Evaluation-US-04.md)
+- [Five-minute video demo script](US-18-Video-Demo-Script.md)
 - [Docker local testing](../README.md)
 - [Render deployment](Render-Deployment.md)
